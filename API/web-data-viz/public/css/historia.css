@@ -46,10 +46,6 @@ button:focus-visible {
   --cor-status: #e9a824;
 }
 
-[data-status="revisado"] {
-  --cor-status: #8b5cf6;
-}
-
 [data-status="concluido"] {
   --cor-status: #22a35a;
 }

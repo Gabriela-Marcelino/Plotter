@@ -23,8 +23,4 @@ router.get("/historias/:idUsuario", function (req, res) {
     dashboardController.historias(req, res);
 });
 
-router.get("/ideias", function (req, res) {
-    dashboardController.ideias(req, res);
-});
-
 module.exports = router;

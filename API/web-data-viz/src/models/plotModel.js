@@ -30,8 +30,13 @@ async function listar(idUsuario) {
         WHERE p.fk_usuario = ? ORDER BY a.fk_plot, a.posicao;
     `, [idUsuario]);
 
+    // statusCapitulo: status do capítulo da história vinculada que nasceu deste
+    // capítulo do plot (capitulo.fk_capPlan). NULL se o plot não tem história.
     var capitulos = await database.executar(`
-        SELECT c.idCapPlan, c.fk_plot, c.titulo, c.sinopse, c.plotTwist
+        SELECT c.idCapPlan, c.fk_plot, c.titulo, c.sinopse, c.plotTwist,
+               (SELECT hc.status FROM capitulo hc
+                WHERE hc.fk_capPlan = c.idCapPlan AND hc.fk_historia = p.fk_historia
+                LIMIT 1) AS statusCapitulo
         FROM planejamentoCapitulos c JOIN plots p ON p.idPlot = c.fk_plot
         WHERE p.fk_usuario = ? ORDER BY c.fk_plot, c.numeroCap;
     `, [idUsuario]);
@@ -76,6 +81,7 @@ async function listar(idUsuario) {
             titulo: capitulos[c].titulo,
             twist: capitulos[c].plotTwist == 1,
             sinopse: capitulos[c].sinopse || "",
+            statusCapitulo: capitulos[c].statusCapitulo || "",
             cenas: []
         };
         capituloPorId[capitulos[c].idCapPlan] = cap;

@@ -44,7 +44,6 @@ var LISTA_STATUS = [
   { valor: "nao_escrito", nome: "Não escrito", contaNoProgresso: false },
   { valor: "escrevendo", nome: "Escrevendo", contaNoProgresso: false },
   { valor: "a_revisar", nome: "A revisar", contaNoProgresso: true },
-  { valor: "revisado", nome: "Revisado", contaNoProgresso: true },
   { valor: "concluido", nome: "Concluído", contaNoProgresso: true },
   { valor: "publicado", nome: "Publicado", contaNoProgresso: true },
 ];
@@ -347,7 +346,7 @@ function carregarCapitulos() {
 
 function renderizarProgresso() {
   var total = capitulos.length;
-  var feitos = 0; // capítulos a revisar, revisados, concluídos ou publicados
+  var feitos = 0; // capítulos a revisar, concluídos ou publicados
   var publicados = 0;
 
   for (var i = 0; i < capitulos.length; i++) {

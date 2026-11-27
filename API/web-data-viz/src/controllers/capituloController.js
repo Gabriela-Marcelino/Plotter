@@ -31,7 +31,7 @@ function criar(req, res) {
     }
 }
 
-var STATUS = ["nao_escrito", "escrevendo", "a_revisar", "revisado", "concluido", "publicado"];
+var STATUS = ["nao_escrito", "escrevendo", "a_revisar", "concluido", "publicado"];
 
 // GET /capitulos/buscar/:idCapitulo
 function buscar(req, res) {

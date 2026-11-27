@@ -51,16 +51,10 @@ function historias(req, res) {
     responder(res, dashboardModel.historias(req.params.idUsuario));
 }
 
-// GET /dashboard/ideias
-function ideias(req, res) {
-    responder(res, dashboardModel.ideias());
-}
-
 module.exports = {
     escrita,
     meta,
     atualizarMeta,
     ultimoCapitulo,
-    historias,
-    ideias
+    historias
 };

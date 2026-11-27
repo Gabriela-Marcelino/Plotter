@@ -25,11 +25,8 @@
 //
 // 4) GET /dashboard/historias/:idUsuario
 //    [{ idHistoria, nome, cor, totalCapitulos, capitulosFeitos }, ...]
-//      - capitulosFeitos: capítulos com status a_revisar, revisado,
+//      - capitulosFeitos: capítulos com status a_revisar,
 //        concluido ou publicado (a mesma regra da tela da história)
-//
-// 5) GET /dashboard/ideias
-//    [{ texto: "Escreva uma cena em que o personagem perde algo importante." }, ...]
 //
 // =====================================================================
 
@@ -61,8 +58,23 @@ var metaAtual = 0;
 // gráfico de cadência já desenhado (para apagar antes de desenhar de novo)
 var graficoCadencia = null;
 
-// ideias que vieram do banco e qual delas está aparecendo agora
-var ideias = [];
+// frases da "Ideia para hoje" (ficam aqui no JS, não no banco)
+var ideias = [
+  "Escreva uma cena em que o personagem perde algo importante.",
+  "Escreva um diálogo em que ninguém diz o que realmente quer.",
+  "Coloque seu protagonista num lugar onde ele nunca esteve.",
+  "Escreva uma cena que comece no meio de uma discussão.",
+  "Mostre um segredo sendo descoberto por acidente.",
+  "Descreva um lugar usando só sons e cheiros.",
+  "Escreva a mesma cena do ponto de vista do antagonista.",
+  "Faça um personagem mentir para proteger alguém.",
+  "Escreva uma despedida que não parece uma despedida.",
+  "Termine uma cena com uma pergunta sem resposta.",
+  "Escreva um momento de calma logo antes de tudo dar errado.",
+  "Dê ao seu personagem uma escolha em que as duas opções custam caro.",
+];
+
+// qual ideia está aparecendo agora
 var indiceIdeia = 0;
 
 
@@ -735,40 +747,19 @@ function renderizarProjetosAtivos(historias) {
 // =====================================================================
 
 function carregarIdeias() {
-  fetch("/dashboard/ideias")
-    .then(function (resposta) {
-      if (resposta.ok) {
-        resposta.json().then(function (resultado) {
-          ideias = resultado;
-          if (ideias.length == 0) {
-            texto_ideia_do_dia.innerHTML = "Nenhuma ideia cadastrada ainda.";
-            return;
-          }
-          // a ideia inicial muda conforme o dia do mês (cada dia começa com uma diferente)
-          var hoje = dias[dias.length - 1];
-          indiceIdeia = hoje.dia % ideias.length;
-          texto_ideia_do_dia.innerHTML = ideias[indiceIdeia].texto;
-        });
-      } else {
-        texto_ideia_do_dia.innerHTML = "Não foi possível carregar as ideias.";
-      }
-    })
-    .catch(function (erro) {
-      console.log(erro);
-      texto_ideia_do_dia.innerHTML = "Erro ao conectar com o servidor.";
-    });
+  // a ideia inicial muda conforme o dia do mês (cada dia começa com uma diferente)
+  var hoje = dias[dias.length - 1];
+  indiceIdeia = hoje.dia % ideias.length;
+  texto_ideia_do_dia.innerHTML = ideias[indiceIdeia];
 }
 
 // botão "Gerar outra ideia": passa para a próxima da lista (e volta ao início no fim)
 function mostrarProximaIdeia() {
-  if (ideias.length == 0) {
-    return;
-  }
   indiceIdeia++;
   if (indiceIdeia >= ideias.length) {
     indiceIdeia = 0;
   }
-  texto_ideia_do_dia.innerHTML = ideias[indiceIdeia].texto;
+  texto_ideia_do_dia.innerHTML = ideias[indiceIdeia];
 }
 
 

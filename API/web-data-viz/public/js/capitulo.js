@@ -24,7 +24,6 @@ var LISTA_STATUS = [
   { valor: "nao_escrito", nome: "Não escrito" },
   { valor: "escrevendo", nome: "Escrevendo" },
   { valor: "a_revisar", nome: "A revisar" },
-  { valor: "revisado", nome: "Revisado" },
   { valor: "concluido", nome: "Concluído" },
   { valor: "publicado", nome: "Publicado" },
 ];

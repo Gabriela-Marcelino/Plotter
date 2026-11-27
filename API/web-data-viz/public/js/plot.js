@@ -209,7 +209,15 @@ function somaAtos() {
   return soma;
 }
 
+// Status do capítulo da história que contam como "escrito"
+// (mesma regra da barra de progresso da tela da história).
+var STATUS_CAPITULO_ESCRITO = ["a_revisar", "concluido", "publicado"];
+
 function capEscrito(capitulo) {
+  // o capítulo da história já passou da escrita -> conta como escrito
+  if (STATUS_CAPITULO_ESCRITO.indexOf(capitulo.statusCapitulo) != -1) {
+    return true;
+  }
   if (capitulo.cenas.length == 0) {
     return false; // ESCRITO só se tem pelo menos 1 cena e TODAS escritas.
   }

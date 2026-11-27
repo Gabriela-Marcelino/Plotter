@@ -40,13 +40,13 @@ function ultimoCapitulo(idUsuario) {
 }
 
 // Histórias com total de capítulos e quantos já passaram da escrita
-// (a_revisar, revisado, concluido ou publicado: mesma regra da tela da história).
+// (a_revisar, concluido ou publicado: mesma regra da tela da história).
 // As mais recentemente trabalhadas aparecem primeiro.
 function historias(idUsuario) {
     var instrucaoSql = `
         SELECT h.idHistoria, h.nome, h.cor,
                COUNT(c.idCapitulo) AS totalCapitulos,
-               CAST(IFNULL(SUM(c.status IN ('a_revisar', 'revisado', 'concluido', 'publicado')), 0) AS UNSIGNED) AS capitulosFeitos
+               CAST(IFNULL(SUM(c.status IN ('a_revisar', 'concluido', 'publicado')), 0) AS UNSIGNED) AS capitulosFeitos
         FROM historia h
         LEFT JOIN capitulo c ON c.fk_historia = h.idHistoria
         WHERE h.fk_usuario = ? AND h.concluida = 0
@@ -56,16 +56,10 @@ function historias(idUsuario) {
     return database.executar(instrucaoSql, [idUsuario]);
 }
 
-// Frases da "Ideia para hoje"
-function ideias() {
-    return database.executar(`SELECT texto FROM ideia ORDER BY idIdeia;`);
-}
-
 module.exports = {
     escritaPorDia,
     meta,
     atualizarMeta,
     ultimoCapitulo,
-    historias,
-    ideias
+    historias
 };
