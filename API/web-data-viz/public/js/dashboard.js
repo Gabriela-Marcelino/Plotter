@@ -1,64 +1,19 @@
-// =====================================================================
-// O QUE ESTA TELA ESPERA RECEBER DO BANCO (via API)
-// =====================================================================
-//
-// As rotas abaixo estão em src/routes/dashboard.js
-// (routes -> controller -> model -> SELECTs em src/models/dashboardModel.js).
-// Os nomes dos campos são sugestões: se no seu banco for outro nome,
-// é só trocar aqui no JS também.
-//
-// 1) GET /dashboard/escrita/:idUsuario
-//    quantas palavras foram escritas em cada dia dos últimos ~6 meses:
-//    [{ dia: "2026-10-15", palavras: 830 }, ...]
-//    IMPORTANTE: devolva o dia como TEXTO "AAAA-MM-DD", usando no SELECT:
-//      DATE_FORMAT(dataEscrita, '%Y-%m-%d') AS dia, SUM(palavras) AS palavras
-//      ... WHERE dataEscrita >= CURDATE() - INTERVAL 190 DAY GROUP BY dia
-//    (se vier como data, o JavaScript pode mudar o dia por causa do fuso horário)
-//
-// 2) GET /dashboard/meta/:idUsuario
-//    [{ metaMensal: 20000 }]
-//
-// 3) GET /dashboard/ultimo-capitulo/:idUsuario
-//    o capítulo editado por último (ORDER BY ultimaEdicao DESC LIMIT 1):
-//    [{ idHistoria, idCapitulo, nomeHistoria, capa, cor, numero, palavras }]
-//    (vetor vazio se a usuária ainda não escreveu nenhum capítulo)
-//
-// 4) GET /dashboard/historias/:idUsuario
-//    [{ idHistoria, nome, cor, totalCapitulos, capitulosFeitos }, ...]
-//      - capitulosFeitos: capítulos com status a_revisar,
-//        concluido ou publicado (a mesma regra da tela da história)
-//
-// =====================================================================
-
-
-// =====================================================================
-// CONSTANTES E VARIÁVEIS
-// =====================================================================
-
 var MESES_CURTOS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 var MESES_LONGOS = [
   "janeiro", "fevereiro", "março", "abril", "maio", "junho",
   "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
 ];
 
-// cores usadas quando a história não tem cor salva no banco
 var CORES_PADRAO = ["#8b5cf6", "#22a35a", "#e9a824", "#3b82f6", "#ef4444", "#ec4899"];
 
-// id do usuário logado (o login.js guardou no sessionStorage)
-// FORA DO CONTEÚDO: "sessionStorage" é onde o login guardou os dados do
-// usuário (vale enquanto a aba estiver aberta).
 var idUsuario = sessionStorage.ID_USUARIO;
 
-// vetor com um objeto para cada dia mostrado no calendário (preenchido em montarDias)
 var dias = [];
 
-// meta mensal atual (muda quando a usuária edita no modal)
 var metaAtual = 0;
 
-// gráfico de cadência já desenhado (para apagar antes de desenhar de novo)
 var graficoCadencia = null;
 
-// frases da "Ideia para hoje" (ficam aqui no JS, não no banco)
 var ideias = [
   "Escreva uma cena em que o personagem perde algo importante.",
   "Escreva um diálogo em que ninguém diz o que realmente quer.",
@@ -74,15 +29,12 @@ var ideias = [
   "Dê ao seu personagem uma escolha em que as duas opções custam caro.",
 ];
 
-// qual ideia está aparecendo agora
 var indiceIdeia = 0;
 
 
-// =====================================================================
-// FUNÇÕES AUXILIARES
-// =====================================================================
 
-// transforma 1 em "01", 12 em "12"
+
+
 function doisDigitos(numero) {
   if (numero < 10) {
     return "0" + numero;
@@ -91,13 +43,11 @@ function doisDigitos(numero) {
   }
 }
 
-// 12480 -> "12.480" (coloca um ponto a cada 3 dígitos, da direita para a esquerda)
+
 function formatarNumero(numero) {
-  // número negativo: formata sem o sinal e coloca o "-" na frente depois
   if (numero < 0) {
     return "-" + formatarNumero(numero * -1);
   }
-
   var texto = "" + numero;
   var resultado = "";
   var contador = 0;

@@ -1,10 +1,8 @@
-// id do usuário logado (o login.js guardou no sessionStorage)
 var idUsuario = sessionStorage.ID_USUARIO;
 
 var CORES = ["#8b5cf6", "#3b82f6", "#eab308", "#22c55e", "#ef4444"];
 
 
-// subtitulo, imagem (gráfico do card, em Img/Plot) e descricoes são usados na tela do passo 2 e na prévia.
 var ESTRUTURAS = {
   "livre": {
     nome: "Estrutura livre", subtitulo: "Sem atos definidos",
@@ -31,7 +29,7 @@ var ESTRUTURAS = {
   }
 };
 
-// 150000 -> "150.000"
+
 function formatarNumero(numero) {
   return Number(numero).toLocaleString("pt-BR");
 }
@@ -56,7 +54,6 @@ async function carregarHistorias() {
       return [];
     }
     var lista = await resposta.json();
-    // converte para o formato que este arquivo usa: { id, nome, status }
     var historiasConvertidas = [];
     for (var posicao = 0; posicao < lista.length; posicao++) {
       var status = "";
@@ -83,8 +80,7 @@ async function carregarPlots() {
   }
 }
 
-// Envia o plot inteiro (com atos, capítulos e cenas) para o servidor.
-// Novo: POST /plots/cadastrar   ·   Edição: PUT /plots/atualizar/:id
+
 async function salvarPlot(plot, plotNovo) {
   var endereco = "/plots/cadastrar";
   var metodo = "POST";
@@ -99,7 +95,6 @@ async function salvarPlot(plot, plotNovo) {
       body: JSON.stringify({ idUsuarioServer: idUsuario, plotServer: plot })
     });
     if (resposta.ok == false) {
-      // o servidor explica o motivo (ex.: "Informe o nome do plot.")
       var motivo = await resposta.text();
       alert("Não foi possível salvar. " + motivo);
       return false;
@@ -209,17 +204,15 @@ function somaAtos() {
   return soma;
 }
 
-// Status do capítulo da história que contam como "escrito"
-// (mesma regra da barra de progresso da tela da história).
+
 var STATUS_CAPITULO_ESCRITO = ["a_revisar", "concluido", "publicado"];
 
 function capEscrito(capitulo) {
-  // o capítulo da história já passou da escrita -> conta como escrito
   if (STATUS_CAPITULO_ESCRITO.indexOf(capitulo.statusCapitulo) != -1) {
     return true;
   }
   if (capitulo.cenas.length == 0) {
-    return false; // ESCRITO só se tem pelo menos 1 cena e TODAS escritas.
+    return false;
   }
   for (var indiceCena = 0; indiceCena < capitulo.cenas.length; indiceCena++) {
     if (capitulo.cenas[indiceCena].escrita == false) {
@@ -287,7 +280,6 @@ function faixasAtos(plot) {
   var faixas = [];
   var inicioFaixa = 0;
   var nomesAtos = ESTRUTURAS[plot.estrutura].atos;
-  // Estrutura livre 
   if (plot.atos.length == 0) {
     faixas.push({ nome: "Capítulos", inicio: 0, fim: plot.capitulos.length, cor: CORES[0] });
     return faixas;
@@ -334,41 +326,24 @@ function barraHTML(plot) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // TELA 1 · LISTA DE PLOTS
 
 function mostrarLista() {
-  var html = '<div class="topo-pagina"><div><h1>Plots</h1><p class="sub">Estrutura, progresso e status de cada plot.</p></div>';
+  var html = 
+  `<div class="topo-pagina">
+    <div>
+    <h1>Plots</h1>
+    <p class="sub">Estrutura, progresso e status de cada plot.</p>
+    </div>`;
+
   html += '<button class="btn" onclick="novoPlot()">+ Novo plot</button></div>';
 
   if (plots.length == 0) {
-    html += '<div class="grade"><div class="card novo" onclick="novoPlot()"><div style="font-size:26px">+</div>Criar novo plot</div></div>';
+    html += `<div class="grade">
+      <div class="card novo" onclick="novoPlot()">
+        <div style="font-size:26px">+</div>
+      Criar novo plot</div>
+      </div>`;
     pegarElemento("conteudo").innerHTML = html;
     return;
   }
@@ -406,12 +381,9 @@ function mostrarLista() {
   pegarElemento("conteudo").innerHTML = html;
 }
 
+// TELAS 2 a 5 - ASSISTENTE DE CRIAÇÃO
 
-// ============================================================
-// 5. TELAS 2 a 5 · ASSISTENTE DE CRIAÇÃO
-// ============================================================
 
-// Cria um plot vazio com valores padrão e abre o passo 1.
 function novoPlot() {
   plotEmEdicao = {
     id: "", nome: "", historia: "", medida: "capitulos", total: 50, palavrasCap: 3000,
@@ -423,7 +395,6 @@ function novoPlot() {
   renderWizard();
 }
 
-// Procura o plot clicado, faz uma CÓPIA dele em "plotEmEdicao" e abre o assistente já preenchido.
 function editarPlot(idPlot) {
   for (var indicePlot = 0; indicePlot < plots.length; indicePlot++) {
     if (plots[indicePlot].id == idPlot) {
@@ -436,9 +407,6 @@ function editarPlot(idPlot) {
   renderWizard();
 }
 
-// Garante que o vetor de capítulos tem o tamanho certo.
-// Se faltam: adiciona "Capítulo N" no fim (push). Se sobram: remove do fim (pop).
-// [FORA DAS LISTAS] vetor.pop() remove o ÚLTIMO item do vetor (é o contrário do push).
 function ajustarCapitulos() {
   var quantidadeDesejada = totalCapitulos(plotEmEdicao);
   while (plotEmEdicao.capitulos.length < quantidadeDesejada) {
@@ -449,8 +417,6 @@ function ajustarCapitulos() {
   }
 }
 
-// Verifica se um texto tem pelo menos uma letra que não seja espaço.
-// Ex.: "   " -> false   " Ana " -> true
 function temTexto(texto) {
   for (var posicaoLetra = 0; posicaoLetra < texto.length; posicaoLetra++) {
     if (texto[posicaoLetra] != " ") {
@@ -460,10 +426,7 @@ function temTexto(texto) {
   return false;
 }
 
-// Troca de passo. Só valida quando está AVANÇANDO; voltar é sempre livre.
-// Passo 1 -> 2: exige nome e tamanho, cria os capítulos e refaz a divisão dos atos se precisar.
-// Passo 2 -> 3: exige estrutura e que a soma dos atos seja igual ao total de capítulos.
-// return interrompe a função e impede de avançar.
+
 function irPasso(proximoPasso) {
   if (proximoPasso > passoAtual) {
     if (passoAtual == 1) {
@@ -518,7 +481,7 @@ function renderWizard() {
       classeCss = "atual";
     } else if (numeroPasso < passoAtual) {
       classeCss = "feito";
-      marcador = "✓"; // passo já concluído
+      marcador = "✓"; 
     }
     html += '<div class="p ' + classeCss + '"><span class="n">' + marcador + '</span><span class="nome-passo">' + nomesPassos[numeroPasso - 1] + '</span></div>';
   }
@@ -532,7 +495,7 @@ function renderWizard() {
   atualizarPrevia();
 }
 
-// Atualiza a COLUNA DA ESQUERDA (prévia) em tempo real.
+
 function atualizarPrevia() {
   var html = "";
 
@@ -569,15 +532,10 @@ function atualizarPrevia() {
   pegarElemento("previa").innerHTML = html;
 }
 
-/* ---- Passo 1 ---- */
+/* Passo 1 */
 
 // PASSO 1 · BÁSICO: nome, história vinculada, medir por capítulos/palavras, quantidade e rascunho.
-//
-// [FORA DAS LISTAS] Eventos dentro do HTML:
-//   oninput="..."  -> roda o código A CADA LETRA digitada no campo.
-//   onchange="..." -> roda quando o usuário escolhe uma opção (select) ou sai do campo.
-//   this.value     -> o que está escrito no próprio campo naquele momento.
-// Ex.: oninput="plotEmEdicao.nome=this.value" guarda o que foi digitado direto no plot.
+
 function passo1() {
   var html = '<label>Nome do plot *</label><input type="text" value="' + protecaoCaractereEspecial(plotEmEdicao.nome) + '" oninput="plotEmEdicao.nome=this.value">';
 
@@ -587,7 +545,7 @@ function passo1() {
     var historia = historias[indiceHistoria];
     var selecionada = "";
     if (plotEmEdicao.historia == historia.id) {
-      selecionada = " selected"; // deixa marcada a história que já estava escolhida
+      selecionada = " selecionada";
     }
     html += '<option value="' + historia.id + '"' + selecionada + '>' + protecaoCaractereEspecial(historia.nome) + '</option>';
   }

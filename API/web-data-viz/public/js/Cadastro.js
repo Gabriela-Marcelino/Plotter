@@ -1,4 +1,3 @@
-// VERIFICAÇÃO DA SENHA 
 function contarRequisitos(senha) {
     var numeros = "0123456789";
     var especiais = "!@#$%^&*()_+-=[]{};':\"\\|,.<>/?~`";
@@ -33,7 +32,6 @@ function contarRequisitos(senha) {
     return pontos;
 }
 
-// Retorna "fraca", "média" ou "forte"
 function classificarSenha(senha) {
     var pontos = contarRequisitos(senha);
 
@@ -46,7 +44,6 @@ function classificarSenha(senha) {
     }
 }
 
-// BARRAS DE FORÇA
 function verificarForca() {
     var senha = input_senha_cadastro.value;
     var barras = document.getElementsByClassName("barra");
@@ -76,7 +73,6 @@ function verificarForca() {
     nivel_forca.innerHTML = nivel;
 }
 
-// MOSTRAR SENHA
 function mostrarSenha() {
     if (input_senha_cadastro.type == "password") {
         input_senha_cadastro.type = "text";
@@ -93,8 +89,6 @@ function mostrarConfirmacao() {
     }
 }
 
-// LIGANDO AS FUNÇÕES AOS ELEMENTOS 
-
 window.onload = function () {
     input_senha_cadastro.oninput = verificarForca;
 
@@ -105,7 +99,7 @@ window.onload = function () {
     botaoConfirmacao[0].onclick = mostrarConfirmacao;
 };
 
-// ---------- CRIAR CONTA ----------
+
 function CriarConta() {
     var nome = input_nome_cadastro.value.trim();
     var email = input_email_cadastro.value.trim();
@@ -117,7 +111,7 @@ function CriarConta() {
     var checkboxTermos = divTermos[0].getElementsByTagName("input");
     var aceitouTermos = checkboxTermos[0].checked;
 
-    // nome
+  
     if (nome.length < 2) {
         alert("Digite seu nome.");
         return;
@@ -132,7 +126,7 @@ function CriarConta() {
         return;
     }
 
-    // senha
+  
     if (senha.length == 0) {
         alert("Digite uma senha.");
         return;
@@ -149,7 +143,7 @@ function CriarConta() {
         return;
     }
 
-    // termos
+   
     if (!aceitouTermos) {
         alert("Você precisa aceitar os Termos de uso e a Política de privacidade.");
         return;

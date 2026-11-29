@@ -1,4 +1,3 @@
-// MOSTRAR / ESCONDER SENHA
 function mostrarSenha() {
     if (ipt_senha_login.type == "password") {
         ipt_senha_login.type = "text";
@@ -9,7 +8,7 @@ function mostrarSenha() {
 
 btn_mostrar_senha_login.onclick = mostrarSenha;
 
-// LOGIN
+
 function login() {
     var email = ipt_email_login.value.trim();
     var senha = ipt_senha_login.value;
@@ -31,12 +30,10 @@ function login() {
     }).then(function (resposta) {
         if (resposta.ok) {
             resposta.json().then(function (json) {
-                // sessionStorage: vale enquanto a aba estiver aberta
                 sessionStorage.ID_USUARIO = json.idUsuario;
                 sessionStorage.NOME_USUARIO = json.nome;
                 sessionStorage.EMAIL_USUARIO = json.email;
 
-                // "Manter conectado": localStorage fica salvo mesmo fechando o navegador
                 if (ManterConectado.checked) {
                     localStorage.ID_USUARIO = json.idUsuario;
                     localStorage.NOME_USUARIO = json.nome;
