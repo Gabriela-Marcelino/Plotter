@@ -112,7 +112,7 @@ CREATE TABLE capitulo (
   numero INT NOT NULL,
   titulo VARCHAR(200) NULL,    -- vazio vira "Capítulo 01" na tela
   sinopse TEXT NULL,
-  status ENUM('nao_escrito', 'escrevendo', 'a_revisar', 'revisado', 'concluido', 'publicado') NOT NULL DEFAULT 'nao_escrito',
+  status ENUM('nao_escrito', 'escrevendo', 'a_revisar', 'concluido', 'publicado') NOT NULL DEFAULT 'nao_escrito',
   texto MEDIUMTEXT NULL,
   palavras INT NOT NULL DEFAULT 0,
   atualizadoEm TIMESTAMP NULL,  -- última vez que o texto foi salvo ("salvo há 2 min")
@@ -132,25 +132,6 @@ CREATE TABLE registroEscrita (
     UNIQUE KEY uq_registro_usuario_dia (fk_usuario, dataEscrita)
 );
 
--- TABELA 08 - IDEIAS PARA HOJE (dashboard)
-CREATE TABLE ideia (
-  idIdeia INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  texto VARCHAR(300) NOT NULL
-);
-
-INSERT INTO ideia (texto) VALUES
-  ('Escreva uma cena em que o personagem perde algo importante.'),
-  ('Escreva um diálogo em que ninguém diz o que realmente quer.'),
-  ('Coloque seu protagonista num lugar onde ele nunca esteve.'),
-  ('Escreva uma cena que comece no meio de uma discussão.'),
-  ('Mostre um segredo sendo descoberto por acidente.'),
-  ('Descreva um lugar usando só sons e cheiros.'),
-  ('Escreva a mesma cena do ponto de vista do antagonista.'),
-  ('Faça um personagem mentir para proteger alguém.'),
-  ('Escreva uma despedida que não parece uma despedida.'),
-  ('Termine uma cena com uma pergunta sem resposta.'),
-  ('Escreva um momento de calma logo antes de tudo dar errado.'),
-  ('Dê ao seu personagem uma escolha em que as duas opções custam caro.');
 
 
 
