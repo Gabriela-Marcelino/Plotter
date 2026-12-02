@@ -1,7 +1,5 @@
 var database = require("../database/config");
 
-// Palavras escritas em cada dia dos últimos ~6 meses (calendário de 26 semanas + gráfico).
-// O dia vai como TEXTO "AAAA-MM-DD" para o JavaScript não mudar a data por causa do fuso.
 function escritaPorDia(idUsuario) {
     var instrucaoSql = `
         SELECT DATE_FORMAT(dataEscrita, '%Y-%m-%d') AS dia, SUM(palavras) AS palavras
@@ -13,19 +11,15 @@ function escritaPorDia(idUsuario) {
     return database.executar(instrucaoSql, [idUsuario]);
 }
 
-// Meta mensal de palavras (coluna do usuário)
 function meta(idUsuario) {
     var instrucaoSql = `SELECT meta_mensal_palavras AS metaMensal FROM usuario WHERE idUsuario = ?;`;
     return database.executar(instrucaoSql, [idUsuario]);
 }
-
-// Muda a meta mensal do usuário
 function atualizarMeta(idUsuario, metaMensal) {
     var instrucaoSql = `UPDATE usuario SET meta_mensal_palavras = ? WHERE idUsuario = ?;`;
     return database.executar(instrucaoSql, [metaMensal, idUsuario]);
 }
 
-// Capítulo salvo por último (card roxo "Continue de onde parou")
 function ultimoCapitulo(idUsuario) {
     var instrucaoSql = `
         SELECT h.idHistoria, c.idCapitulo, h.nome AS nomeHistoria, h.capa, h.cor,
@@ -39,9 +33,7 @@ function ultimoCapitulo(idUsuario) {
     return database.executar(instrucaoSql, [idUsuario]);
 }
 
-// Histórias com total de capítulos e quantos já passaram da escrita
-// (a_revisar, concluido ou publicado: mesma regra da tela da história).
-// As mais recentemente trabalhadas aparecem primeiro.
+
 function historias(idUsuario) {
     var instrucaoSql = `
         SELECT h.idHistoria, h.nome, h.cor,
