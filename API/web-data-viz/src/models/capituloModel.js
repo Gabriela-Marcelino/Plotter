@@ -1,8 +1,5 @@
 var database = require("../database/config");
 
-// Capítulos de uma história, já ordenados pelo número.
-// qtdCenas = cenas escritas no texto (cada uma tem um marcador "marcador_cena");
-// se o texto ainda não tem nenhuma, usa as cenas planejadas no plot.
 function listar(idHistoria) {
     var instrucaoSql = `
         SELECT c.idCapitulo, c.numero, c.titulo, c.status, c.palavras,
@@ -18,14 +15,11 @@ function listar(idHistoria) {
     return database.executar(instrucaoSql, [idHistoria]);
 }
 
-// novo capítulo vazio (status "nao_escrito" é o DEFAULT da coluna)
 function criar(idHistoria, numero) {
     var instrucaoSql = `INSERT INTO capitulo (fk_historia, numero) VALUES (?, ?);`;
     return database.executar(instrucaoSql, [idHistoria, numero]);
 }
 
-// Um capítulo com o nome da história (tela de edição do capítulo).
-// segundosDesdeSalvo: usado no "salvo há 2 min" (NULL se nunca foi salvo)
 function buscar(idCapitulo) {
     var instrucaoSql = `
         SELECT c.idCapitulo, c.fk_historia AS idHistoria, c.numero, c.titulo, c.status,
@@ -41,7 +35,6 @@ function buscar(idCapitulo) {
     return database.executar(instrucaoSql, [idCapitulo]);
 }
 
-// Salva o capítulo (só se a história for do usuário: affectedRows = 0 quando não for)
 function salvar(idCapitulo, idUsuario, titulo, status, texto, palavras) {
     var instrucaoSql = `
         UPDATE capitulo c
@@ -52,8 +45,6 @@ function salvar(idCapitulo, idUsuario, titulo, status, texto, palavras) {
     return database.executar(instrucaoSql, [titulo, status, texto, palavras, idCapitulo, idUsuario]);
 }
 
-// Soma no dia de hoje as palavras escritas (diferença entre o total novo e o antigo).
-// Apagar texto diminui o dia, mas nunca abaixo de zero.
 function registrarEscrita(idUsuario, diferenca) {
     var instrucaoSql = `
         INSERT INTO registroEscrita (fk_usuario, dataEscrita, palavras)

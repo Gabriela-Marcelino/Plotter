@@ -15,8 +15,6 @@ function texto(valor) {
     return valor == null ? "" : String(valor);
 }
 
-// Confere o plot que veio do plot.js e devolve uma cópia "limpa".
-// Se algo estiver errado, devolve { erro: "mensagem" }.
 function validarPlot(plot) {
     if (!plot || typeof plot != "object") return { erro: "Plot não enviado." };
 
@@ -77,12 +75,9 @@ function validarPlot(plot) {
     };
 }
 
-// Liga o plot à história escolhida no passo 1 (ou desliga, se ficou vazio).
-// Quando a história muda, os capítulos dela são criados a partir do plot
-// (mesma regra do formulário de história, em historiaModel.salvarPlot).
 async function salvarVinculoHistoria(idPlot, idUsuario, historiaNova, historiaAntiga) {
     var antiga = historiaAntiga == null ? "" : String(historiaAntiga);
-    if (historiaNova == antiga) return; // nada mudou
+    if (historiaNova == antiga) return;
 
     await plotModel.desvincularHistoria(idPlot);
     if (historiaNova != "") {
@@ -90,14 +85,12 @@ async function salvarVinculoHistoria(idPlot, idUsuario, historiaNova, historiaAn
     }
 }
 
-// GET /plots/listar/:idUsuario
 function listar(req, res) {
     plotModel.listar(req.params.idUsuario)
         .then(function (plots) { res.json(plots); })
         .catch(function (erro) { responderErro(res, erro); });
 }
 
-// POST /plots/cadastrar   recebe { idUsuarioServer, plotServer }
 async function cadastrar(req, res) {
     var idUsuario = req.body.idUsuarioServer;
     if (idUsuario == undefined) return res.status(400).send("Faça login para salvar plots.");
@@ -110,7 +103,7 @@ async function cadastrar(req, res) {
         if (plot.historia != "" && !(await plotModel.historiaEhDoUsuario(plot.historia, idUsuario))) {
             return res.status(400).send("História inválida.");
         }
-        var idPlot = crypto.randomUUID(); // a coluna idPlot é CHAR(36): um UUID
+        var idPlot = crypto.randomUUID();
         await plotModel.cadastrar(idPlot, idUsuario, plot);
         await plotModel.salvarEstrutura(idPlot, plot);
         await salvarVinculoHistoria(idPlot, idUsuario, plot.historia, null);
@@ -120,7 +113,6 @@ async function cadastrar(req, res) {
     }
 }
 
-// PUT /plots/atualizar/:idPlot   recebe { idUsuarioServer, plotServer }
 async function atualizar(req, res) {
     var idUsuario = req.body.idUsuarioServer;
     var idPlot = req.params.idPlot;
@@ -145,7 +137,6 @@ async function atualizar(req, res) {
     }
 }
 
-// DELETE /plots/excluir/:idPlot   recebe { idUsuarioServer }
 function excluir(req, res) {
     var idUsuario = req.body.idUsuarioServer;
     if (idUsuario == undefined) return res.status(400).send("Usuário não informado.");

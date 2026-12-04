@@ -118,6 +118,7 @@ function renderizarHistorias(historias) {
   historias.forEach(function (historia) {
     grade.insertBefore(criarCardHistoria(historia), cardNovaHistoria);
   });
+}
 
 
 preencherMenuUsuario();
