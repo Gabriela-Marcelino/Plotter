@@ -1,6 +1,5 @@
 var capituloModel = require("../models/capituloModel");
 
-// GET /capitulos/listar/:idHistoria
 function listar(req, res) {
     capituloModel.listar(req.params.idHistoria)
         .then(function (resultado) { res.json(resultado); })
@@ -10,7 +9,6 @@ function listar(req, res) {
         });
 }
 
-// POST /capitulos/criar
 function criar(req, res) {
     var idHistoria = req.body.idHistoriaServer;
     var numero = req.body.numeroServer;
@@ -33,18 +31,20 @@ function criar(req, res) {
 
 var STATUS = ["nao_escrito", "escrevendo", "a_revisar", "concluido", "publicado"];
 
-// GET /capitulos/buscar/:idCapitulo
 function buscar(req, res) {
+    var idUsuario = req.params.idUsuario;
     capituloModel.buscar(req.params.idCapitulo)
-        .then(function (resultado) { res.json(resultado); })
+        .then(function (resultado) {
+            res.json(resultado.filter(function (capitulo) {
+                return String(capitulo.idUsuario) == String(idUsuario);
+            }));
+        })
         .catch(function (erro) {
             console.log(erro);
             res.status(500).json(erro.sqlMessage);
         });
 }
 
-// PUT /capitulos/salvar/:idCapitulo
-// recebe { idUsuarioServer, tituloServer, statusServer, textoServer, palavrasServer }
 function salvar(req, res) {
     var idUsuario = req.body.idUsuarioServer;
     var titulo = req.body.tituloServer == null ? "" : String(req.body.tituloServer).trim();
@@ -74,15 +74,12 @@ function salvar(req, res) {
     }
 }
 
-// Salva o capítulo e soma no dia de hoje as palavras novas (para o dashboard).
-// Devolve false se o capítulo não existe ou não é do usuário.
 async function salvarERegistrar(idCapitulo, idUsuario, titulo, status, texto, palavras) {
     var antes = await capituloModel.buscar(idCapitulo);
     if (antes.length == 0 || String(antes[0].idUsuario) != String(idUsuario)) {
         return false;
     }
 
-    // título vazio vira NULL (a tela mostra "Capítulo 01" no lugar)
     var resultado = await capituloModel.salvar(idCapitulo, idUsuario, titulo || null, status, texto, palavras);
     if (resultado.affectedRows == 0) {
         return false;

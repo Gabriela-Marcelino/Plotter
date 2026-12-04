@@ -11,7 +11,7 @@ router.post("/criar", function (req, res) {
     capituloController.criar(req, res);
 });
 
-router.get("/buscar/:idCapitulo", function (req, res) {
+router.get("/buscar/:idCapitulo/:idUsuario", function (req, res) {
     capituloController.buscar(req, res);
 });
 

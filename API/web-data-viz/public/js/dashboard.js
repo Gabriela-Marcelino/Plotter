@@ -31,10 +31,6 @@ var ideias = [
 
 var indiceIdeia = 0;
 
-
-
-
-
 function doisDigitos(numero) {
   if (numero < 10) {
     return "0" + numero;
@@ -42,7 +38,6 @@ function doisDigitos(numero) {
     return "" + numero;
   }
 }
-
 
 function formatarNumero(numero) {
   if (numero < 0) {
@@ -63,18 +58,15 @@ function formatarNumero(numero) {
   return resultado;
 }
 
-// quantos dias tem um mês (mes de 1 a 12)
 function diasNoMes(mes, ano) {
   var quantidades = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  // ano bissexto: fevereiro tem 29 dias
   if (mes == 2 && ((ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0)) {
     return 29;
   }
   return quantidades[mes - 1];
 }
 
-// "Ecos de Cinza" -> "EC"
 function gerarIniciais(nome) {
   var palavras = nome.split(" ");
   var iniciais = "";
@@ -89,7 +81,6 @@ function gerarIniciais(nome) {
   return iniciais;
 }
 
-// devolve a cor da história, ou uma cor padrão se não tiver
 function corDaHistoria(historia, posicao) {
   if (historia.cor) {
     return historia.cor;
@@ -97,72 +88,31 @@ function corDaHistoria(historia, posicao) {
   return CORES_PADRAO[posicao % CORES_PADRAO.length];
 }
 
-// Monta o vetor "dias": um objeto JSON para cada dia, do mais antigo até hoje.
-// O primeiro dia é sempre uma SEGUNDA-FEIRA, 25 semanas antes da semana atual,
-// porque o calendário tem 26 colunas (semanas) e começa na segunda.
-//
-// FORA DO CONTEÚDO: "new Date()" é o jeito do JavaScript de pegar a data de hoje.
-//   - hoje.getDate()     -> dia do mês (1 a 31)
-//   - hoje.getMonth()    -> mês, mas começando do ZERO (janeiro = 0, dezembro = 11)
-//   - hoje.getFullYear() -> ano (ex.: 2026)
-//   - hoje.getDay()      -> dia da semana, começando no domingo (domingo = 0, sábado = 6)
-//   - new Date(ano, mes, dia) cria uma data. Se o dia for 0 ou negativo, ele
-//     volta para o mês anterior sozinho (por isso dá para fazer "dia - 30").
 function montarDias() {
   var hoje = new Date();
 
-  // posição de hoje na semana, começando na segunda (seg = 0 ... dom = 6)
   var posicaoNaSemana = hoje.getDay() - 1;
   if (posicaoNaSemana == -1) {
-    posicaoNaSemana = 6; // domingo
+    posicaoNaSemana = 6;
   }
 
   var totalDias = 25 * 7 + posicaoNaSemana + 1;
 
-  // vai do dia mais antigo (i grande) até hoje (i = 0)
   for (var i = totalDias - 1; i >= 0; i--) {
     var data = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - i);
     var dia = data.getDate();
-    var mes = data.getMonth() + 1; // +1 para janeiro virar 1
+    var mes = data.getMonth() + 1;
     var ano = data.getFullYear();
 
     dias.push({
-      texto: ano + "-" + doisDigitos(mes) + "-" + doisDigitos(dia), // igual ao banco
+      texto: ano + "-" + doisDigitos(mes) + "-" + doisDigitos(dia),
       dia: dia,
       mes: mes,
       ano: ano,
-      palavras: 0, // preenchido depois com o que vier do banco
+      palavras: 0,
     });
   }
 }
-
-
-// =====================================================================
-// SOBRE O "fetch" (FORA DO CONTEÚDO)
-// =====================================================================
-//
-// "fetch(endereco)" pede dados para o servidor. Como o servidor demora um
-// pouquinho para responder, o resultado não chega na hora. Por isso usamos:
-//
-//   fetch(endereco).then(function (resposta) { ... })
-//     -> o código dentro do "then" só roda QUANDO a resposta chegar.
-//
-//   resposta.ok
-//     -> true se o servidor respondeu sem erro.
-//
-//   resposta.json().then(function (dados) { ... })
-//     -> transforma a resposta em JSON (vetor/objeto) e entrega em "dados".
-//
-//   .catch(function (erro) { ... })
-//     -> roda se não deu nem para falar com o servidor (ex.: servidor desligado).
-//
-// É o mesmo formato que você já usa no login.js.
-// =====================================================================
-
-
-// =====================================================================
-// MENU LATERAL E BOAS-VINDAS
-// =====================================================================
 
 function preencherUsuario() {
   var nome = sessionStorage.NOME_USUARIO;
@@ -170,7 +120,6 @@ function preencherUsuario() {
     nome = "Usuário";
   }
 
-  // só o primeiro nome na saudação ("Gabriela Marcelino" -> "Gabriela")
   var primeiroNome = nome.split(" ")[0];
 
   nome_usuario_menu.innerHTML = primeiroNome;
@@ -178,13 +127,6 @@ function preencherUsuario() {
   nome_usuario_dashboard.innerHTML = primeiroNome;
 }
 
-
-// =====================================================================
-// ESCRITA DO MÊS (indicadores, gráfico, calendário, sequência)
-// =====================================================================
-
-// Primeiro busca a meta, depois os dias de escrita.
-// As duas informações são necessárias para calcular os indicadores.
 function carregarEscrita() {
   fetch("/dashboard/meta/" + idUsuario)
     .then(function (resposta) {
@@ -211,7 +153,6 @@ function carregarDiasDeEscrita(meta) {
     .then(function (resposta) {
       if (resposta.ok) {
         resposta.json().then(function (registros) {
-          // coloca as palavras de cada registro do banco no dia certo do vetor "dias"
           for (var r = 0; r < registros.length; r++) {
             for (var d = 0; d < dias.length; d++) {
               if (dias[d].texto == registros[r].dia) {
@@ -235,13 +176,11 @@ function carregarDiasDeEscrita(meta) {
     });
 }
 
-// Os 4 cards brancos do topo + o texto de boas-vindas.
 function renderizarIndicadores(meta) {
   metaAtual = meta;
-  var hoje = dias[dias.length - 1]; // o último dia do vetor é hoje
+  var hoje = dias[dias.length - 1];
   var totalDiasMes = diasNoMes(hoje.mes, hoje.ano);
 
-  // mês passado (se hoje é janeiro, o mês passado é dezembro do ano anterior)
   var mesPassado = hoje.mes - 1;
   var anoMesPassado = hoje.ano;
   if (mesPassado == 0) {
@@ -250,7 +189,7 @@ function renderizarIndicadores(meta) {
   }
 
   var palavrasMes = 0;
-  var palavrasMesPassado = 0; // só até o mesmo dia de hoje, para a comparação ser justa
+  var palavrasMesPassado = 0;
   var melhorDia = dias[0];
 
   for (var i = 0; i < dias.length; i++) {
@@ -267,15 +206,11 @@ function renderizarIndicadores(meta) {
     }
   }
 
-  // ---- Palavras no mês ----
   valor_palavras_mes.innerHTML = formatarNumero(palavrasMes);
 
   if (palavrasMesPassado > 0) {
     var diferenca = palavrasMes - palavrasMesPassado;
-    // FORA DO CONTEÚDO: "Math.round" arredonda. Multiplicar por 10 antes e
-    // dividir depois deixa 1 casa decimal (12.43 -> 124.3 -> 124 -> 12.4).
     var variacao = Math.round((diferenca / palavrasMesPassado) * 1000) / 10;
-    // troca o ponto decimal por vírgula (12.4 -> "12,4")
     var textoVariacao = ("" + variacao).replace(".", ",");
 
     var sinal = "";
@@ -284,9 +219,6 @@ function renderizarIndicadores(meta) {
     }
     variacao_palavras_mes.innerHTML = sinal + textoVariacao + "%";
 
-    // etiqueta verde quando subiu, vermelha quando caiu
-    // FORA DO CONTEÚDO: ".style.algumaCoisa" muda o CSS do elemento pelo JS
-    // (backgroundColor = background-color, color = color).
     if (diferenca >= 0) {
       variacao_palavras_mes.style.backgroundColor = "#dcf5e5";
       variacao_palavras_mes.style.color = "#1f9d55";
@@ -298,11 +230,10 @@ function renderizarIndicadores(meta) {
     comparativo_palavras_mes.innerHTML =
       "vs. mês passado (" + sinal + formatarNumero(diferenca) + ")";
   } else {
-    variacao_palavras_mes.innerHTML = ""; // o CSS esconde a etiqueta vazia
+    variacao_palavras_mes.innerHTML = "";
     comparativo_palavras_mes.innerHTML = "sem escrita no mês passado";
   }
 
-  // ---- Melhor dia de escrita ----
   if (melhorDia.palavras > 0) {
     valor_melhor_dia.innerHTML = melhorDia.dia + " " + MESES_CURTOS[melhorDia.mes - 1] + ".";
     detalhe_melhor_dia.innerHTML = formatarNumero(melhorDia.palavras) + " palavras nesse dia";
@@ -311,12 +242,10 @@ function renderizarIndicadores(meta) {
     detalhe_melhor_dia.innerHTML = "nenhuma palavra registrada ainda";
   }
 
-  // ---- Meta mensal ----
   var porcentagemMeta = 0;
   if (meta > 0) {
     porcentagemMeta = Math.round((palavrasMes / meta) * 100);
   }
-  // a barra não pode passar de 100% da largura
   var larguraBarra = porcentagemMeta;
   if (larguraBarra > 100) {
     larguraBarra = 100;
@@ -324,12 +253,8 @@ function renderizarIndicadores(meta) {
 
   valor_meta_mensal.innerHTML = formatarNumero(meta);
   porcentagem_meta_mensal.innerHTML = porcentagemMeta + "%";
-  // ".style.width" muda a largura (width) da barra amarela pelo JS
   preenchimento_progresso_meta.style.width = larguraBarra + "%";
 
-  // ---- Média diária ----
-  // palavras do mês divididas pela quantidade de entradas (dias do mês em que
-  // houve escrita), e não por todos os dias que já passaram
   var diasComEscrita = 0;
   for (var e = 0; e < dias.length; e++) {
     if (dias[e].mes == hoje.mes && dias[e].ano == hoje.ano && dias[e].palavras > 0) {
@@ -353,8 +278,6 @@ function renderizarIndicadores(meta) {
 
   var faltaParaMeta = meta - palavrasMes;
 
-  // ---- Texto de boas-vindas ----
-  // compara quanto da meta já foi escrito com quanto do mês já passou
   var nomeMes = MESES_LONGOS[hoje.mes - 1];
 
   if (meta == 0) {
@@ -377,12 +300,10 @@ function renderizarIndicadores(meta) {
   nome_mes_cadencia.innerHTML = nomeMes;
 }
 
-// Quantos dias seguidos a usuária escreveu (contando de hoje para trás).
-// Se hoje ainda não escreveu, começa a contar de ontem (a sequência não quebrou ainda).
 function renderizarSequencia() {
-  var posicao = dias.length - 1; // hoje
+  var posicao = dias.length - 1;
   if (dias[posicao].palavras == 0) {
-    posicao--; // ontem
+    posicao--;
   }
 
   var sequencia = 0;
@@ -398,8 +319,6 @@ function renderizarSequencia() {
   }
 }
 
-// Calendário de 26 semanas: cada quadradinho é um dia.
-// Quanto mais palavras, mais escuro (o CSS pinta pelo "data-nivel").
 function renderizarCalendario() {
   var htmlDias = "";
 
@@ -417,25 +336,21 @@ function renderizarCalendario() {
       nivel = 1;
     }
 
-    // "title" mostra a data e as palavras ao passar o mouse
     htmlDias +=
       "<span class='dia_calendario' data-nivel='" + nivel + "'" +
       " title='" + dias[i].dia + " " + MESES_CURTOS[dias[i].mes - 1] + ": " + formatarNumero(palavras) + " palavras'></span>";
   }
   grade_calendario_escrita.innerHTML = htmlDias;
 
-  // nome do mês em cima da coluna (semana) em que o mês começa
   var htmlMeses = "";
   for (var semana = 0; semana < 26; semana++) {
-    var mesDaSemana = dias[semana * 7].mes; // a segunda-feira daquela semana
+    var mesDaSemana = dias[semana * 7].mes;
     var mostrar = false;
 
     if (semana == 0) {
-      // 1ª coluna: só mostra se a próxima semana ainda for do mesmo mês
-      // (senão os dois nomes ficariam grudados)
       mostrar = dias[7].mes == mesDaSemana;
     } else if (mesDaSemana != dias[(semana - 1) * 7].mes) {
-      mostrar = true; // o mês mudou nesta semana
+      mostrar = true;
     }
 
     if (mostrar) {
@@ -447,21 +362,11 @@ function renderizarCalendario() {
   meses_calendario.innerHTML = htmlMeses;
 }
 
-// Gráfico "Cadência do mês": palavras acumuladas dia a dia + linha da meta.
-//
-// FORA DO CONTEÚDO: o gráfico é desenhado pela biblioteca Chart.js
-// (carregada no HTML). "new Chart(canvas, configuracao)" desenha o gráfico.
-// A configuração é um objeto JSON que diz:
-//   - type: o tipo de gráfico ("line" = linha)
-//   - data.labels: os textos do eixo de baixo (1 out, 2 out...)
-//   - data.datasets: as linhas do gráfico (cada uma com seus valores e cores)
-//   - options: detalhes de aparência
 function renderizarGraficoCadencia(meta) {
   var hoje = dias[dias.length - 1];
   var totalDiasMes = diasNoMes(hoje.mes, hoje.ano);
   var mesCurto = MESES_CURTOS[hoje.mes - 1];
 
-  // palavras de cada dia deste mês (posição 0 = dia 1)
   var palavrasPorDia = [];
   for (var p = 0; p < totalDiasMes; p++) {
     palavrasPorDia.push(0);
@@ -472,10 +377,10 @@ function renderizarGraficoCadencia(meta) {
     }
   }
 
-  var rotulos = []; // "1 out", "2 out"...
-  var escrito = []; // soma acumulada até cada dia
-  var linhaMeta = []; // quanto deveria ter sido escrito até cada dia
-  var tamanhoPontos = []; // só o ponto de hoje aparece
+  var rotulos = [];
+  var escrito = [];
+  var linhaMeta = [];
+  var tamanhoPontos = [];
   var acumulado = 0;
 
   for (var dia = 1; dia <= totalDiasMes; dia++) {
@@ -486,7 +391,7 @@ function renderizarGraficoCadencia(meta) {
       acumulado += palavrasPorDia[dia - 1];
       escrito.push(acumulado);
     } else {
-      escrito.push(null); // dias que ainda não chegaram ficam sem valor
+      escrito.push(null);
     }
 
     if (dia == hoje.dia) {
@@ -496,7 +401,6 @@ function renderizarGraficoCadencia(meta) {
     }
   }
 
-  // se já existe um gráfico (a meta mudou), apaga antes de desenhar de novo
   if (graficoCadencia != null) {
     graficoCadencia.destroy();
   }
@@ -511,16 +415,16 @@ function renderizarGraficoCadencia(meta) {
           data: escrito,
           borderColor: "#22a35a",
           backgroundColor: "rgba(34, 163, 90, 0.12)",
-          fill: true, // pinta a área embaixo da linha
+          fill: true,
           pointRadius: tamanhoPontos,
           pointBackgroundColor: "#22a35a",
-          tension: 0.3, // deixa a linha levemente curva
+          tension: 0.3,
         },
         {
           label: "Meta do mês",
           data: linhaMeta,
           borderColor: "#4a4559",
-          borderDash: [5, 5], // linha tracejada
+          borderDash: [5, 5],
           borderWidth: 1.5,
           pointRadius: 0,
           fill: false,
@@ -529,9 +433,9 @@ function renderizarGraficoCadencia(meta) {
     },
     options: {
       responsive: true,
-      maintainAspectRatio: false, // usa a altura definida no CSS
+      maintainAspectRatio: false,
       plugins: {
-        legend: { display: false }, // a legenda já está no HTML
+        legend: { display: false },
       },
       scales: {
         x: {
@@ -544,8 +448,6 @@ function renderizarGraficoCadencia(meta) {
             maxTicksLimit: 5,
             color: "#5b5670",
             font: { size: 10 },
-            // FORA DO CONTEÚDO: "callback" é uma função que o Chart.js chama
-            // para escrever cada número do eixo. Aqui 15000 vira "15k".
             callback: function (valor) {
               return valor / 1000 + "k";
             },
@@ -555,11 +457,6 @@ function renderizarGraficoCadencia(meta) {
     },
   });
 }
-
-
-// =====================================================================
-// CONTINUE DE ONDE PAROU
-// =====================================================================
 
 function carregarUltimoCapitulo() {
   fetch("/dashboard/ultimo-capitulo/" + idUsuario)
@@ -582,14 +479,13 @@ function renderizarUltimoCapitulo(resultado) {
   if (resultado.length == 0) {
     titulo_continuar_escrita.innerHTML = "Nenhum capítulo ainda";
     detalhe_continuar_escrita.innerHTML = "Crie uma história para começar a escrever.";
-    botao_abrir_capitulo.innerHTML = ""; // o CSS esconde o botão vazio
+    botao_abrir_capitulo.innerHTML = "";
     return;
   }
 
   var capitulo = resultado[0];
   var numero = doisDigitos(capitulo.numero);
 
-  // capa da história (ou a cor + iniciais, se não tiver capa)
   if (capitulo.capa) {
     capa_continuar_escrita.innerHTML = "<img src='" + capitulo.capa + "' alt='Capa da história'>";
   } else {
@@ -608,15 +504,9 @@ function renderizarUltimoCapitulo(resultado) {
     "Capítulo " + numero + " · " + formatarNumero(capitulo.palavras) + " palavras";
 
   botao_abrir_capitulo.innerHTML = "Abrir capítulo " + numero;
-  // ".href" é o endereço para onde o link leva
   botao_abrir_capitulo.href =
     "capitulo.html?historia=" + capitulo.idHistoria + "&capitulo=" + capitulo.idCapitulo;
 }
-
-
-// =====================================================================
-// HISTÓRIAS (progresso em cada história + projetos ativos)
-// =====================================================================
 
 function carregarHistorias() {
   fetch("/dashboard/historias/" + idUsuario)
@@ -644,7 +534,6 @@ function renderizarProgressoHistorias(historias) {
 
   var html = "";
 
-  // mostra no máximo 4 (o link "Ver todas" leva para a lista completa)
   for (var i = 0; i < historias.length && i < 4; i++) {
     var historia = historias[i];
     var cor = corDaHistoria(historia, i);
@@ -654,7 +543,6 @@ function renderizarProgressoHistorias(historias) {
       porcentagem = Math.round((historia.capitulosFeitos / historia.totalCapitulos) * 100);
     }
 
-    // "--cor-historia" pinta a bolinha e a barra; "--progresso" é a largura da barra
     html +=
       "<li class='item_progresso_historia' style='--cor-historia: " + cor + "'>" +
       "<div class='cabecalho_item_progresso_historia'>" +
@@ -691,19 +579,12 @@ function renderizarProjetosAtivos(historias) {
   lista_projetos_ativos.innerHTML = html;
 }
 
-
-// =====================================================================
-// IDEIA PARA HOJE
-// =====================================================================
-
 function carregarIdeias() {
-  // a ideia inicial muda conforme o dia do mês (cada dia começa com uma diferente)
   var hoje = dias[dias.length - 1];
   indiceIdeia = hoje.dia % ideias.length;
   texto_ideia_do_dia.innerHTML = ideias[indiceIdeia];
 }
 
-// botão "Gerar outra ideia": passa para a próxima da lista (e volta ao início no fim)
 function mostrarProximaIdeia() {
   indiceIdeia++;
   if (indiceIdeia >= ideias.length) {
@@ -712,25 +593,15 @@ function mostrarProximaIdeia() {
   texto_ideia_do_dia.innerHTML = ideias[indiceIdeia];
 }
 
-
-// =====================================================================
-// MODAL "META MENSAL" (clicar no card da meta)
-// =====================================================================
-//
-// FORA DO CONTEÚDO: <dialog> é uma caixa (modal) do próprio HTML.
-//   - modal.showModal() abre a caixa e escurece o fundo
-//   - modal.close() fecha
-//   - a tecla Esc também fecha sozinha
-
 function abrirModalMeta() {
-  ipt_meta_mensal.value = metaAtual; // começa com a meta atual
+  ipt_meta_mensal.value = metaAtual;
   mensagem_modal_meta.innerHTML = "";
   modal_meta_mensal.showModal();
-  ipt_meta_mensal.select(); // já deixa o número selecionado para digitar por cima
+  ipt_meta_mensal.select();
 }
 
 function salvarMeta(evento) {
-  evento.preventDefault(); // não deixa o formulário recarregar a página
+  evento.preventDefault();
 
   var novaMeta = Number(ipt_meta_mensal.value);
   if (!(novaMeta >= 1 && novaMeta <= 1000000) || novaMeta != Math.round(novaMeta)) {
@@ -742,7 +613,7 @@ function salvarMeta(evento) {
     return;
   }
 
-  botao_salvar_modal_meta.disabled = true; // evita clique duplo
+  botao_salvar_modal_meta.disabled = true;
 
   fetch("/dashboard/meta/" + idUsuario, {
     method: "PUT",
@@ -753,7 +624,6 @@ function salvarMeta(evento) {
       botao_salvar_modal_meta.disabled = false;
       if (resposta.ok) {
         modal_meta_mensal.close();
-        // redesenha os cards, a frase de boas-vindas e o gráfico com a meta nova
         renderizarIndicadores(novaMeta);
         renderizarGraficoCadencia(novaMeta);
       } else {
@@ -770,7 +640,6 @@ function salvarMeta(evento) {
 }
 
 card_meta_mensal.addEventListener("click", abrirModalMeta);
-// o card também abre pelo teclado (Enter ou espaço), já que funciona como botão
 card_meta_mensal.addEventListener("keydown", function (evento) {
   if (evento.key == "Enter" || evento.key == " ") {
     evento.preventDefault();
@@ -781,21 +650,15 @@ form_modal_meta.addEventListener("submit", salvarMeta);
 botao_cancelar_modal_meta.addEventListener("click", function () {
   modal_meta_mensal.close();
 });
-// clicar no fundo escuro (fora da caixa) também fecha
 modal_meta_mensal.addEventListener("click", function (evento) {
   if (evento.target == modal_meta_mensal) {
     modal_meta_mensal.close();
   }
 });
 
-
-// =====================================================================
-// INICIALIZAÇÃO
-// =====================================================================
-
-montarDias(); // precisa vir antes de tudo: os outros usam o vetor "dias"
+montarDias();
 preencherUsuario();
-carregarEscrita(); // indicadores, sequência, calendário e gráfico
-carregarUltimoCapitulo(); // card roxo "Continue de onde parou"
-carregarHistorias(); // progresso em cada história + projetos ativos
-carregarIdeias(); // ideia para hoje
+carregarEscrita();
+carregarUltimoCapitulo();
+carregarHistorias();
+carregarIdeias();
